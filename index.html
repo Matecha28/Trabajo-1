@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación de propuestas · Periodismo de Datos · ULima 2026-1</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --border: #e0ddd4;
+  --border-mid: #c8c4b8;
+  --text: #1c1b18;
+  --text-muted: #6b6860;
+  --text-faint: #a09d94;
+  --green: #1a5c3a;
+  --green-bg: #eaf4ee;
+  --green-border: #8fcfaa;
+  --amber: #7a4a00;
+  --amber-bg: #fef6e4;
+  --amber-border: #f0c060;
+  --red: #7a1515;
+  --red-bg: #fdeaea;
+  --red-border: #f0a0a0;
+  --blue: #0c3d6b;
+  --blue-bg: #e8f2fb;
+  --blue-border: #90bde8;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* TOPBAR */
+.topbar {
+  background: var(--text);
+  color: #fff;
+  padding: 14px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-title { font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.topbar-meta { font-size: 11px; font-family: var(--mono); opacity: 0.5; margin-top: 2px; }
+.topbar-right { display: flex; gap: 8px; align-items: center; }
+.tbtn {
+  padding: 6px 14px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.tbtn:hover { background: rgba(255,255,255,0.1); }
+.tbtn.accent { background: var(--green); border-color: var(--green); }
+
+/* LAYOUT */
+.layout { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 52px); }
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 52px;
+  height: calc(100vh - 52px);
+  overflow-y: auto;
+  padding: 16px 0;
+}
+.sidebar-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  padding: 0 16px;
+  margin-bottom: 10px;
+}
+.group-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  font-family: var(--sans);
+  transition: all 0.1s;
+}
+.group-btn:hover { background: var(--bg); }
+.group-btn.active { background: var(--green-bg); border-left-color: var(--green); }
+.group-btn .gn {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--text-faint);
+  display: block;
+  margin-bottom: 1px;
+}
+.group-btn.active .gn { color: var(--green); }
+.group-btn .gt {
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.35;
+}
+.group-btn.active .gt { color: var(--green); font-weight: 500; }
+.group-btn .gs {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.gs-ok { background: var(--green-bg); color: var(--green); }
+.gs-warn { background: var(--amber-bg); color: var(--amber); }
+.gs-danger { background: var(--red-bg); color: var(--red); }
+
+/* MAIN */
+.main { padding: 28px 32px; }
+
+/* CARD */
+.eval-card { display: none; }
+.eval-card.active { display: block; }
+
+.card-head {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+.card-num { font-size: 11px; font-family: var(--mono); color: var(--text-faint); margin-bottom: 4px; }
+.card-tema { font-size: 22px; font-weight: 500; color: var(--text); margin-bottom: 6px; line-height: 1.25; }
+.card-titular {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border-mid);
+}
+.badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+.badge-ok { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.badge-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.badge-danger { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+/* SECTIONS */
+.sections-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+.sections-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.section-head {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.dot-green { background: var(--green); }
+.dot-red { background: #c0392b; }
+.dot-amber { background: #d4a017; }
+.dot-blue { background: #1a6fa8; }
+.sh-green { color: var(--green); }
+.sh-red { color: var(--red); }
+.sh-amber { color: var(--amber); }
+.sh-blue { color: var(--blue); }
+
+.item {
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.55;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+}
+.item:last-child { border-bottom: none; padding-bottom: 0; }
+.item-dot { flex-shrink: 0; margin-top: 6px; width: 4px; height: 4px; border-radius: 50%; background: var(--border-mid); }
+
+/* VEREDICTO */
+.veredicto-wrap { margin-bottom: 24px; }
+.veredicto-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+.veredicto {
+  background: var(--text);
+  color: #f0ede8;
+  border-radius: 10px;
+  padding: 16px 20px;
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+/* RECOMENDACION EXTRA */
+.rec-box {
+  background: var(--blue-bg);
+  border: 1px solid var(--blue-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: var(--blue);
+  line-height: 1.6;
+}
+.rec-box strong { font-weight: 500; display: block; margin-bottom: 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* NAV BOTTOM */
+.nav-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+}
+.nav-btn-bottom {
+  padding: 8px 18px;
+  border: 1px solid var(--border-mid);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.nav-btn-bottom:hover { background: var(--bg); border-color: var(--text); }
+.nav-btn-bottom:disabled { opacity: 0.3; cursor: default; }
+.nav-counter { font-size: 12px; font-family: var(--mono); color: var(--text-faint); }
+
+/* RESUMEN */
+.resumen-wrap { display: none; }
+.resumen-wrap.active { display: block; }
+.resumen-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.resumen-table th {
+  padding: 10px 14px;
+  font-size: 10px;
+  text-align: left;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.resumen-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
+.resumen-table tr:last-child td { border-bottom: none; }
+.resumen-table tr:hover td { background: var(--bg); cursor: pointer; }
+.resumen-state { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; }
+  .sections-3 { grid-template-columns: 1fr; }
+  .sections-2 { grid-template-columns: 1fr; }
+  .main { padding: 20px 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Evaluación de propuestas · Periodismo de datos</div>
+    <div class="topbar-meta">ULima 2026-1 · 10 grupos · Prof. Mayte Ciriaco Ruiz</div>
+  </div>
+  <div class="topbar-right">
+    <button class="tbtn" onclick="showResumen()">Ver resumen</button>
+    <button class="tbtn accent" onclick="imprimir()">Imprimir / PDF</button>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+const grupos = [
+{
+  num: "Grupo 1",
+  tema: "Violencia contra la mujer",
+  titular: "La violencia que no cede: el mapa de una respuesta estatal desigual",
+  estado: ["Listo para reportear", "Metodología sólida", "Hallazgos concretos"],
+  estadoTipo: ["ok", "ok", "ok"],
+  semaforo: "ok",
+  fortalezas: [
+    "La pregunta es precisa y potente: no pregunta cuánta violencia hay, sino si la respuesta estatal llega donde más se necesita. Eso es periodismo de datos.",
+    "Los hallazgos son contraintuitivos: Moquegua, Apurímac y Arequipa lideran en tasa, no Lima. Ese quiebre de expectativa es publicable.",
+    "El cruce de cuatro bases (denuncias, comisarías, personal femenino policial, CSMC) es el más sofisticado del grupo.",
+    "La cautela metodológica está explícita: advierte que la carga por comisaría es estimación, no conteo real. Eso es madurez analítica.",
+    "La presentación web propia integra narración, visualización y datos desde el inicio, lo que muestra visión editorial clara."
+  ],
+  debilidades: [
+    "El dato de 9.14% de mujeres policías es fuerte, pero falta el cruce territorial: ¿qué departamentos tienen menor presencia femenina policial justo donde la tasa de violencia es más alta?",
+    "No se precisa el período de los datos de comisarías ni si el dato de personal es transversal o longitudinal.",
+    "Las fuentes humanas (MIMP, especialistas, organizaciones feministas) están solo 'por consultar'. Para el reportaje necesitan al menos una confirmada."
+  ],
+  ajustes: [
+    "Cruzar el porcentaje de mujeres policías por departamento con la tasa de denuncias para identificar los 'puntos ciegos' institucionales más graves.",
+    "Confirmar al menos una fuente humana antes de la siguiente entrega.",
+    "Aclarar si el análisis de CSMC a nivel distrital en Lima es comparable con el nivel departamental del resto del país."
+  ],
+  extra: null,
+  veredicto: "Es el trabajo más sólido del grupo. Tiene pregunta clara, datos cruzados, hallazgos contraintuitivos y cautela metodológica demostrada. Puede iniciar el reporteo. La tarea inmediata es conseguir fuentes humanas y profundizar el cruce territorial de personal policial femenino versus intensidad de violencia."
+},
+{
+  num: "Grupo 2",
+  tema: "PAE – Alimentación escolar",
+  titular: "Alimentación limitada: las brechas regionales del PAE en el Perú",
+  estado: ["Hallazgo con problema conceptual", "Normalización pendiente"],
+  estadoTipo: ["warn", "warn"],
+  semaforo: "warn",
+  fortalezas: [
+    "El tema tiene relevancia social real y los datos públicos del MIDIS son accesibles.",
+    "Identificaron la tensión entre Cajamarca (lidera en instituciones pero no en usuarios) y Lima (lidera en usuarios): esa diferencia sugiere dispersión territorial versus concentración, que es periodísticamente interesante.",
+    "La metodología en Python/Colab está ordenada: validación, limpieza, agrupación, análisis de modalidad.",
+    "El formato de scrollytelling con mapa, carrusel y video introductorio está bien pensado para un tema geográfico."
+  ],
+  debilidades: [
+    "El hallazgo principal —Lima concentra más beneficiarios— es un artefacto estadístico. Lima tiene más beneficiarios porque tiene más matrícula escolar. Sin normalizar por población estudiantil o pobreza, el dato no dice nada periodístico.",
+    "La pregunta habla de 'desigualdades' pero los hallazgos solo describen concentración en valores absolutos. No hay tasa ni índice.",
+    "Solo se usó una base (PAE/MIDIS). No se cruzó con MINEDU matrícula ni con INEI pobreza, que eran fuentes anunciadas.",
+    "No hay hallazgo sorprendente: que Moquegua, Tacna y Tumbes tengan menos beneficiarios era esperable dado su menor población."
+  ],
+  ajustes: [
+    "Calcular beneficiarios PAE como porcentaje de la matrícula total por región (MINEDU). Ese indicador sí muestra si el programa llega proporcionalmente a quien más lo necesita.",
+    "Cruzar con el índice de pobreza del INEI: ¿las regiones más pobres tienen mayor o menor cobertura relativa?",
+    "Reformular la pregunta central: ¿el PAE distribuye según necesidad o según otra lógica? Esa es la historia real.",
+    "Revisar si hay diferencias en la modalidad de atención (productos vs. raciones) por región, que puede ser otra dimensión de desigualdad menos evidente."
+  ],
+  extra: null,
+  veredicto: "Tienen trabajo técnico hecho, pero el hallazgo central está mal construido porque comparan valores absolutos sin normalizar por población. La historia buena está disponible: solo necesitan hacer el cálculo de cobertura relativa (beneficiarios/matrícula) y el cruce con pobreza. Con eso, el reportaje puede ser muy sólido."
+},
+{
+  num: "Grupo 3",
+  tema: "Minería ilegal y trata de personas",
+  titular: "Esclavitud del siglo XXI: trata de personas en la minería ilegal en el Perú",
+  estado: ["Cruce bien logrado", "Hallazgos sólidos", "Listo con precauciones"],
+  estadoTipo: ["ok", "ok", "warn"],
+  semaforo: "ok",
+  fortalezas: [
+    "El cruce REINFO + MININTER + CHS Alternativo + SBS es el más ambicioso metodológicamente del grupo.",
+    "El hallazgo más potente: Lima, Puno, La Libertad, Arequipa, Madre de Dios y Cusco aparecen simultáneamente en ROS, REINFO suspendidos y víctimas de trata. Esa convergencia territorial de tres variables distintas es el corazón del reportaje.",
+    "La distinción por tipo de violencia (sexual, económica, física) y por perfil de víctima (mujeres, 11-17 años) da profundidad al análisis.",
+    "La transparencia metodológica al mostrar los prompts usados es un buen ejercicio pedagógico."
+  ],
+  debilidades: [
+    "El titular 'Esclavitud del siglo XXI' es un cliché muy usado en periodismo de trata. Necesita algo más específico y territorialmente anclado.",
+    "La convergencia territorial entre REINFO suspendido y casos de trata se presenta como hallazgo pero no se verifica estadísticamente si es significativa o casual.",
+    "El descenso de 2025 (458 casos vs 669 en 2024) necesita cautela: puede ser subregistro o cambio en el sistema de registro, no necesariamente una mejora real.",
+    "No hay fuentes humanas identificadas: fiscales especializados, ONG, o víctimas con protocolo de protección."
+  ],
+  ajustes: [
+    "Cambiar el titular por algo con nombre propio territorial, por ejemplo: 'En seis regiones del Perú, la minería ilegal, el lavado de activos y la trata de mujeres se cruzan en los mismos mapas'.",
+    "Aclarar en la metodología que la convergencia territorial es correlacional, no causal, y que requiere reporteo de campo para confirmarse.",
+    "Contactar a CHS Alternativo, que ya está en las fuentes, para una entrevista que contextualice los datos.",
+    "Indagar el descenso de 2025 con MININTER antes de publicarlo como tendencia."
+  ],
+  extra: null,
+  veredicto: "Uno de los trabajos más completos en cruce de datos. Los hallazgos son sólidos y el enfoque territorial es el correcto. Pueden iniciar el reporteo. La prioridad es conseguir fuentes humanas y afinar la redacción de hallazgos para no afirmar causalidad donde solo hay correlación."
+},
+{
+  num: "Grupo 4",
+  tema: "Pasivos ambientales mineros",
+  titular: "Cuentas pendientes: el abandono de la remediación minera en el Perú",
+  estado: ["Hallazgo claro", "Metodología bien descrita", "Listo para reportear"],
+  estadoTipo: ["ok", "ok", "ok"],
+  semaforo: "ok",
+  fortalezas: [
+    "La pregunta es precisa y con consecuencias concretas: la brecha entre presupuesto asignado (PIM) y gasto real (devengado) en remediación de pasivos de alto riesgo.",
+    "El hallazgo central es específico y publicable: el 80% del gasto ejecutado se concentra en Pasco y Cajamarca mientras otras regiones con pasivos de alto riesgo quedan rezagadas.",
+    "La limpieza de datos está bien descrita: filtrado por programa presupuestal 0130, estandarización de departamentos, eliminación de duplicados.",
+    "El cruce con OEFA y GEOBOSQUES muestra visión más allá del presupuesto, conectando remediación con fiscalización y deforestación.",
+    "La presentación tipo sitio web con navegación por secciones muestra integración de datos y diseño desde el inicio."
+  ],
+  debilidades: [
+    "No se especifican los integrantes del grupo en ninguna entrega.",
+    "El hallazgo de 'la deuda ambiental crece' necesita un número concreto: ¿cuántos pasivos nuevos por año? ¿Cuál es la tasa de crecimiento vs la tasa de remediación efectiva?",
+    "No se menciona el período exacto del análisis presupuestal.",
+    "Falta propuesta de formato narrativo en la presentación."
+  ],
+  ajustes: [
+    "Calcular la tasa de crecimiento anual del inventario PAM versus la tasa de remediación efectiva. Ese ratio es el hallazgo más publicable.",
+    "Identificar con nombres y datos las regiones con pasivos de alto riesgo que no están recibiendo gasto.",
+    "Definir el período del análisis y declararlo en la metodología.",
+    "Proponer formato: un mapa de pasivos sin remediar + gráfico de brechas presupuestales es la visualización natural."
+  ],
+  extra: null,
+  veredicto: "Trabajo bien construido con hallazgo central claro. Pueden iniciar el reporteo. La tarea inmediata es cuantificar la brecha de crecimiento de pasivos versus remediación efectiva, y nombrar con datos las regiones que están siendo ignoradas por el gasto público."
+},
+{
+  num: "Grupo 5",
+  tema: "Extorsión y migración venezolana",
+  titular: "Dos curvas que suben: extorsión y venezolanos en penales (2020–2024)",
+  estado: ["Riesgo editorial importante", "Metodología rigurosa", "Ajuste conceptual necesario"],
+  estadoTipo: ["danger", "ok", "warn"],
+  semaforo: "warn",
+  fortalezas: [
+    "Es el grupo con mayor madurez en cautela metodológica: reconocen explícitamente que los datos no permiten probar relación directa. Eso es honesto y correcto.",
+    "El trabajo con cuatro bases distintas (PNP, INPE, SIDPOL, INEI) es robusto para un primer trabajo.",
+    "Mostraron el proceso de limpieza con detalle, incluyendo errores y correcciones. Eso es transparencia.",
+    "La distinción entre procesados y sentenciados en la base INPE es metodológicamente importante y la incorporaron bien.",
+    "El titular 'Dos curvas que suben' es honesto: no afirma causalidad, solo coincidencia temporal."
+  ],
+  debilidades: [
+    "El riesgo editorial principal es el framing: aunque el grupo es cauteloso, yuxtaponer 'extorsión' y 'venezolanos' en el eje central del reportaje puede alimentar narrativas xenófobas incluso con datos correctamente presentados.",
+    "Falta el dato de control más importante: ¿cuánto creció la población penitenciaria peruana en el mismo período? Sin ese denominador, el crecimiento venezolano no tiene contexto.",
+    "El SIDPOL no incluye nacionalidad del imputado ni de la víctima, lo que ellos mismos reconocen. Eso debilita significativamente la conexión entre extorsión y venezolanos a nivel de datos individuales.",
+    "No hay fuentes expertas confirmadas que contextualicen el fenómeno estructuralmente."
+  ],
+  ajustes: [
+    "Calcular la tasa de crecimiento de internos peruanos en el mismo período para tener el denominador correcto.",
+    "Reencuadrar el eje narrativo: la historia más sólida puede ser 'cómo el sistema penitenciario no da cuenta de las causas estructurales del crecimiento de la delincuencia', sin poner la nacionalidad como variable central.",
+    "Consultar con un experto en criminología o en migración antes de publicar cualquier hallazgo que vincule venezolanos con extorsión.",
+    "Si mantienen el ángulo, los límites de los datos deben aparecer en el cuerpo del reportaje, no solo en la metodología."
+  ],
+  extra: null,
+  veredicto: "El rigor metodológico es notable para un primer curso. El problema no es técnico sino editorial: el tema tiene un riesgo real de contribuir a estigmatización aunque los datos sean correctos. Antes de reportear necesitan el dato de control (crecimiento peruano en penales) y una consulta con experto en migración y seguridad. El enfoque más responsable es contar la coincidencia temporal con total transparencia sobre los límites de lo que los datos pueden afirmar."
+},
+{
+  num: "Grupo 6",
+  tema: "Contratos de alimentos del Estado",
+  titular: "Millones en juego: irregularidades en contratos de alimentos del Estado peruano en 2025",
+  estado: ["Cruce OSCE+SUNAT valioso", "Ampliar muestra y ángulo"],
+  estadoTipo: ["ok", "warn"],
+  semaforo: "warn",
+  fortalezas: [
+    "El cruce entre la plataforma OSCE/SEACE y el portal de SUNAT-RUC es metodológicamente valioso: permite identificar proveedores del Estado con características irregulares en su registro tributario.",
+    "Los hallazgos concretos son periodísticamente potentes: empresas con cero trabajadores o trabajadores mínimos que reciben contratos públicos, empresas sancionadas que siguen contratando, contratos adjudicados fuera del giro principal del proveedor.",
+    "La estructura de análisis en cuatro dimensiones (financiero, político, administrativo, riesgo) está bien pensada.",
+    "El hallazgo de que ninguna empresa registra haber emitido factura por los contratos es un dato muy fuerte si se puede sostener con la base.",
+    "Las fuentes (SUNAT, OSCE, SEACE, RNP) son exactamente las correctas para este tipo de investigación."
+  ],
+  debilidades: [
+    "La muestra de 4 empresas con sanciones no permite hablar de 'patrones': necesitan saber el universo total de proveedores de alimentos analizados para contextualizar ese número.",
+    "La base de datos mostrada en la presentación tiene los encabezados pero las celdas vacías. No queda claro si el análisis está completo o es una estructura vacía.",
+    "No se especifica el monto total de contratos involucrados, que es el dato de mayor impacto en este tipo de investigación.",
+    "La dimensión 'posibles intereses políticos' (donaciones a campañas, vínculos con funcionarios) se anuncia como subtema pero no se desarrolla con ningún dato ni metodología concreta.",
+    "Hay inconsistencia de alcance: el nombre del archivo dice 'Sierra Sur' pero el tema se presenta como nacional."
+  ],
+  ajustes: [
+    "Definir y mostrar el universo completo: ¿cuántas empresas proveedoras de alimentos contrataron con el Estado en 2025? ¿Cuántas fueron analizadas? ¿Cuántas presentan irregularidades?",
+    "Calcular el monto total de contratos de las empresas con irregularidades como porcentaje del total adjudicado en esa categoría.",
+    "Aclarar el alcance geográfico desde el principio: ¿es Sierra Sur, es nacional, o es una muestra de regiones?",
+    "Si van a incluir la dimensión política, deben cruzar con la base de donantes del JNE o con declaraciones juradas de funcionarios. Si no, deben eliminarla como subtema.",
+    "Mostrar la base de datos completa en la siguiente entrega."
+  ],
+  extra: "Bases recomendadas para sumar: (1) Informes de la Contraloría General de la República sobre observaciones a procesos de contratación de alimentos, que les daría la dimensión de 'el Estado ya sabía y no actuó'. (2) Declaraciones juradas de proveedores ante SUNAT para verificar si el número de trabajadores declarado es consistente con la capacidad de entrega contratada. (3) Si quieren la dimensión política: base de financiamiento de partidos del JNE para cruzar RUC de propietarios con donantes.",
+  veredicto: "El cruce OSCE + SUNAT es el núcleo correcto de esta investigación y tiene potencial real. Los hallazgos de empresas fantasma con contratos públicos son periodísticamente sólidos. El problema es que la muestra es pequeña y el análisis parece incompleto. Antes de reportear deben completar la base, cuantificar los montos totales y decidir con precisión el alcance geográfico. Con eso, es un reportaje que vale la pena."
+},
+{
+  num: "Grupo 7",
+  tema: "Educación SJL vs San Isidro",
+  titular: "Educación en dos realidades: la brecha entre distritos de Lima",
+  estado: ["Metodología ordenada", "Falta justificación de la comparación", "Incorporar datos de calidad"],
+  estadoTipo: ["ok", "warn", "warn"],
+  semaforo: "warn",
+  fortalezas: [
+    "La metodología es la más detallada en cuanto a pasos de análisis exploratorio: revisión, limpieza, exploración, cruce de variables, comparación.",
+    "Identificaron correctamente las anomalías en los datos (colegios con 0 alumnos, instituciones 'fantasma') y las señalan como problema a depurar, no como hallazgo. Eso es rigor.",
+    "El ratio alumno-docente como variable de análisis es pertinente y no trivial: da cuenta de las condiciones reales de enseñanza.",
+    "La presencia de Educación Básica Alternativa (EBA) como tendencia relevante en SJL es un hallazgo genuino y poco evidente: indica que hay una población de jóvenes y adultos que no completó la escolaridad regular, lo que habla de desigualdad acumulada."
+  ],
+  debilidades: [
+    "La comparación SJL vs San Isidro no está justificada con datos en la presentación. Sin esa justificación, parece una elección arbitraria. SJL es el distrito más poblado del país; San Isidro tiene el mayor ingreso per cápita de Lima. Eso debe decirse explícitamente.",
+    "La pregunta habla de 'calidad educativa' pero los datos de ESCALE solo miden estructura: número de alumnos, docentes, tipo de gestión. Para medir calidad se necesitan resultados de aprendizaje.",
+    "No se incorporó la Evaluación Censal de Estudiantes (ECE) del MINEDU, que mide comprensión lectora y matemáticas por institución educativa y está disponible públicamente. Sin ella, el análisis de 'calidad' queda incompleto.",
+    "El análisis cubre solo nivel primario, pero el título habla de 'educación' en general.",
+    "Los integrantes no están nombrados en la presentación."
+  ],
+  ajustes: [
+    "Justificar la elección de SJL y San Isidro con datos concretos: SJL como el distrito más poblado del Perú (más de 1.1 millones de habitantes) y San Isidro como el de mayor ingreso per cápita de Lima. La comparación no es obvia en un país donde la economía de un distrito no determina automáticamente la calidad educativa.",
+    "Incorporar los datos de la ECE (Evaluación Censal de Estudiantes del MINEDU): mide comprensión lectora y matemáticas en 2do y 4to de primaria por institución educativa. Está disponible en el portal ESCALE. Esa es la medida más directa de calidad de aprendizaje que existe en Perú y cambiaría completamente el análisis.",
+    "Buscar el hallazgo contraintuitivo: ¿hay algún indicador donde SJL supere a San Isidro? ¿Hay colegios públicos de SJL con mejores resultados ECE que privados de San Isidro? Eso sería la historia que nadie esperaba.",
+    "Ampliar a secundaria o explicar por qué solo primaria.",
+    "Incluir los nombres de los integrantes en la entrega."
+  ],
+  extra: "Sobre la ECE: la Evaluación Censal de Estudiantes es una prueba estandarizada que aplica el MINEDU anualmente. Mide logros en comprensión lectora y matemáticas en 2do de primaria (y 4to desde 2016). Los resultados están disponibles por institución educativa en el portal ESCALE del MINEDU, lo que permite comparar colegios específicos entre distritos. Incorporar esta base transformaría el análisis de 'cuántos alumnos tiene cada colegio' a 'qué aprenden realmente los estudiantes en cada distrito'.",
+  veredicto: "Tienen metodología ordenada y trabajo técnico hecho, pero el análisis mide estructura, no calidad. La historia de 'hay desigualdad entre SJL y San Isidro' el lector la intuye antes de leer. Lo que el periodismo de datos debe aportar es la dimensión específica que no se sabía: ¿en qué indicador la brecha es más grande? ¿Dónde SJL sorprende positivamente? Incorporar la ECE es el paso más urgente. La justificación de la comparación, el segundo."
+},
+{
+  num: "Grupo 8",
+  tema: "Agua en Lima / López Aliaga",
+  titular: "Agua desigual: brechas en acceso y calidad del servicio durante la alcaldía de López Aliaga",
+  estado: ["Hallazgos muy sólidos", "Datos propios procesados", "Listo para reportear"],
+  estadoTipo: ["ok", "ok", "ok"],
+  semaforo: "ok",
+  fortalezas: [
+    "Ancón con 21.1% de acceso a red pública y solo 5.8 horas diarias frente a 25 distritos con 100% y más de 22 horas: hallazgo con nombre, número y comparación clara. Es publicable.",
+    "El hallazgo de Miraflores, San Miguel y La Molina con cloración deficiente en 1 de cada 4 hogares es contraintuitivo y muy fuerte: los distritos de alto ingreso también tienen agua de mala calidad.",
+    "Las 64 discordancias entre lo que el hogar declaró y lo que el encuestador registró es un hallazgo sobre la calidad del dato oficial, no solo del servicio. Eso es sofisticación analítica.",
+    "Trabajar con tres trimestres de ENAHO 2025 y cruzarlos da dimensión temporal que otros grupos no tienen.",
+    "Lurín y Puente Piedra con mayor porcentaje de días sin agua que SJL cuestiona el foco mediático habitual. Eso es exactamente lo que el periodismo de datos debe aportar."
+  ],
+  debilidades: [
+    "El marco de 'alcaldía de López Aliaga' como variable explicativa es problemático: el acceso al agua en Lima es estructural y de décadas. La ENAHO no permite atribuir los problemas a una gestión municipal específica.",
+    "El mes de septiembre como 'el peor del año' necesita comparación histórica para saber si es anomalía de 2025 o patrón recurrente.",
+    "No se menciona si contactaron a SEDAPAL, que era una fuente anunciada y cuya base de datos administrativa podría complementar la ENAHO."
+  ],
+  ajustes: [
+    "Moderar el frame de gestión municipal: el título puede mantenerse pero el cuerpo del reportaje debe aclarar que la ENAHO mide el estado del servicio, no permite aislar la causa en la gestión actual.",
+    "Comparar septiembre de 2025 con el mismo mes en años anteriores si hay datos ENAHO disponibles para establecer si es anomalía o patrón.",
+    "Intentar acceso a datos operacionales de SEDAPAL para complementar la encuesta con registros administrativos."
+  ],
+  extra: null,
+  veredicto: "Es el trabajo con hallazgos más concretos y publicables del grupo. Ancón, Lurín y el dato de Miraflores son tres historias en sí mismas. Pueden iniciar el reporteo de inmediato. La única precaución es no atribuir causalmente los problemas a la gestión de López Aliaga cuando los datos miden el estado del servicio sin poder aislar responsabilidades específicas."
+},
+{
+  num: "Grupo 9",
+  tema: "Hacinamiento penitenciario",
+  titular: "Cárceles al límite: el hacinamiento que el Estado no logra contener",
+  estado: ["Marco sólido", "Hallazgos demasiado generales", "Falta profundización en datos"],
+  estadoTipo: ["ok", "warn", "warn"],
+  semaforo: "warn",
+  fortalezas: [
+    "La pregunta de investigación es precisa y tiene tensión real: ¿por qué persiste el hacinamiento si hay presupuesto asignado y la capacidad de albergue es estable? Esa contradicción es el núcleo del reportaje.",
+    "El dato del 230% de capacidad está bien contextualizado y es el ancla narrativa correcta.",
+    "La propuesta de formato —simulador de sentencia donde el usuario vive el proceso judicial y descubre el hacinamiento— es la más creativa e innovadora del grupo. Tiene alto potencial de impacto editorial.",
+    "La distinción de cuatro líneas de análisis (infraestructura, prisión preventiva, presupuesto, desigualdad territorial) estructura bien el problema."
+  ],
+  debilidades: [
+    "Los hallazgos presentados son titulares sin números: 'el problema crece sin respuesta en infraestructura', 'el gasto público no está alineado'. ¿Cuánto creció? ¿Cuánto es la brecha de gasto? ¿Qué penales específicos están más críticos?",
+    "No se muestran los datos concretos del SIEP INPE en la presentación: no hay tabla, gráfico ni cifra específica más allá del 230%.",
+    "La metodología menciona web scraping del GEOINPE-ArcGIS Dashboard pero no se muestra el resultado: ¿qué datos se extrajeron? ¿Por penal? ¿Por región?",
+    "El período 2024-2026 es muy corto para evidenciar tendencias estructurales en hacinamiento."
+  ],
+  ajustes: [
+    "Mostrar los datos concretos: capacidad de albergue por región y por establecimiento, población penal actual, porcentaje de hacinamiento por penal.",
+    "Cuantificar la brecha presupuestal: ¿cuánto se asignó para infraestructura penitenciaria en los últimos años y cuánto se ejecutó realmente?",
+    "Ampliar el análisis temporal usando los informes estadísticos del INPE desde 2015, que están disponibles públicamente.",
+    "Mostrar el resultado del scraping del GEOINPE: ¿cuáles son los penales en situación más crítica por región?"
+  ],
+  extra: null,
+  veredicto: "Tienen un buen marco conceptual, una pregunta sólida y la propuesta de formato más creativa del grupo. Pero la presentación muestra intención más que datos. Los hallazgos son demasiado generales para iniciar el reporteo. Necesitan mostrar los números concretos por penal y por región antes de avanzar. El simulador de sentencia es una idea excelente que merece desarrollarse, pero requiere datos específicos de establecimiento penitenciario para que funcione."
+},
+{
+  num: "Grupo 10",
+  tema: "Niñas en casas hogar",
+  titular: "El país que desampara a niñas y adolescentes madres víctimas de violencia sexual",
+  estado: ["Marco conceptual sólido", "Datos obtenidos", "Precisión conceptual pendiente"],
+  estadoTipo: ["ok", "ok", "warn"],
+  semaforo: "warn",
+  fortalezas: [
+    "La pregunta es la más específica y evaluable del grupo: ¿el sistema garantiza el bienestar o perpetúa la vulnerabilidad? Es una pregunta con respuesta posible en datos.",
+    "El hallazgo de Loreto como región crítica no por volumen sino por incidencia relativa y condiciones estructurales (alta ruralidad, baja presencia institucional) es metodológicamente correcto y periodísticamente relevante.",
+    "La advertencia sobre el descenso de casos en 2025 —puede ser subregistro, no mejora real— muestra madurez analítica importante.",
+    "El scraping del portal MIMP con Claude para obtener datos de Centros de Acogida Residencial (CAR) es un buen ejemplo de uso de herramientas en contexto real.",
+    "Las preguntas derivadas del tema muestran comprensión profunda del sistema institucional (flujo DEMUNA-Fiscalía-MIMP-INABIF-CAR)."
+  ],
+  debilidades: [
+    "El cruce entre embarazo adolescente (MINSA) y casas hogar (INABIF) todavía no está completamente cerrado: las gestantes adolescentes del MINSA no son necesariamente víctimas de abuso sexual en casas hogar. Son poblaciones que se superponen pero no son iguales.",
+    "No se muestran los resultados del scraping del MIMP. ¿Cuántos CAR hay? ¿En qué departamentos? ¿Con qué capacidad declarada?",
+    "La dimensión de creencias religiosas de los gestores de casas hogar (mencionada en objetivos) es importante pero requiere fuentes cualitativas que no se mencionan.",
+    "El tema involucra menores de edad: no se menciona ningún protocolo de manejo ético de fuentes ni de protección de identidad."
+  ],
+  ajustes: [
+    "Separar analíticamente las tres poblaciones que están en juego: (1) niñas gestantes adolescentes en general, (2) víctimas de abuso sexual atendidas por el sistema de salud, (3) niñas en CAR bajo tutela del INABIF. El cruce entre ellas es la historia, pero cada base mide una cosa distinta.",
+    "Mostrar los resultados del scraping de CAR: número total, distribución geográfica, capacidad y tipo de gestión.",
+    "Definir el protocolo ético para el trabajo de campo con menores antes de iniciar el reporteo: identidades protegidas, consentimiento informado, acompañamiento de especialista.",
+    "Contactar al INABIF o MIMP para validar los datos obtenidos por scraping y como fuente institucional del reportaje."
+  ],
+  extra: null,
+  veredicto: "El tema es de los más importantes y más complejos del grupo, y el marco conceptual es sólido. Sin embargo, el cruce de bases necesita precisión conceptual antes de reportear: hay que ser muy claro sobre qué mide cada fuente y qué población representa. La prioridad es mostrar los datos del scraping CAR, definir con exactitud el cruce entre bases, y establecer el protocolo ético para trabajo con menores. Con eso, tiene potencial para ser el reportaje más impactante del grupo."
+}
+];
+
+let current = 0;
+let showingResumen = false;
+
+function renderSidebar(){
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '<div class="sidebar-label">Grupos</div>';
+  grupos.forEach((g,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'group-btn' + (i===current && !showingResumen ? ' active' : '');
+    btn.innerHTML = `<span class="gn">${g.num}</span><span class="gt">${g.tema}</span><span class="gs gs-${g.semaforo}">${g.semaforo==='ok'?'Listo':g.semaforo==='warn'?'Ajustes':'Atención'}</span>`;
+    btn.onclick = ()=>{ showingResumen=false; current=i; render(); };
+    sb.appendChild(btn);
+  });
+}
+
+function item(text){ return `<div class="item"><div class="item-dot"></div><div>${text}</div></div>`; }
+
+function renderCards(){
+  const main = document.getElementById('main');
+  if(showingResumen){
+    let rows = grupos.map((g,i)=>`<tr onclick="goTo(${i})">
+      <td style="font-family:var(--mono);font-size:11px;color:var(--text-faint)">${g.num}</td>
+      <td><strong>${g.tema}</strong><br><span class="resumen-state">${g.titular}</span></td>
+      <td>${g.estado.map((s,j)=>`<span class="badge badge-${g.estadoTipo[j]}" style="display:inline-block;margin:2px">${s}</span>`).join('')}</td>
+    </tr>`).join('');
+    main.innerHTML = `
+      <div class="resumen-wrap active">
+        <div style="margin-bottom:20px">
+          <div style="font-size:22px;font-weight:500;margin-bottom:6px">Resumen de evaluaciones</div>
+          <div style="font-size:13px;color:var(--text-muted)">Haz clic en cualquier fila para ir a la evaluación completa.</div>
+        </div>
+        <table class="resumen-table">
+          <thead><tr><th>#</th><th>Grupo / tema</th><th>Estado</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="nav-bottom">
+          <button class="nav-btn-bottom" onclick="hideResumen()">← Volver</button>
+          <span class="nav-counter">${grupos.length} grupos</span>
+        </div>
+      </div>`;
+    return;
+  }
+  const g = grupos[current];
+  const badges = g.estado.map((s,j)=>`<span class="badge badge-${g.estadoTipo[j]}">${s}</span>`).join('');
+  const fItems = g.fortalezas.map(item).join('');
+  const dItems = g.debilidades.map(item).join('');
+  const aItems = g.ajustes.map(item).join('');
+  const extraHtml = g.extra ? `<div class="rec-box"><strong>Bases o fuentes recomendadas</strong>${g.extra}</div>` : '';
+  main.innerHTML = `
+    <div class="eval-card active">
+      <div class="card-head">
+        <div class="card-num">${g.num} · ${current+1} de ${grupos.length}</div>
+        <div class="card-tema">${g.tema}</div>
+        <div class="card-titular">"${g.titular}"</div>
+        <div class="badges">${badges}</div>
+      </div>
+      <div class="sections-3">
+        <div class="section">
+          <div class="section-head"><div class="dot dot-green"></div><span class="sh-green">Fortalezas</span></div>
+          ${fItems}
+        </div>
+        <div class="section">
+          <div class="section-head"><div class="dot dot-red"></div><span class="sh-red">Debilidades</span></div>
+          ${dItems}
+        </div>
+        <div class="section">
+          <div class="section-head"><div class="dot dot-amber"></div><span class="sh-amber">Qué ajustar antes de reportear</span></div>
+          ${aItems}
+        </div>
+      </div>
+      ${extraHtml}
+      <div class="veredicto-wrap">
+        <div class="veredicto-label">Veredicto</div>
+        <div class="veredicto">${g.veredicto}</div>
+      </div>
+      <div class="nav-bottom">
+        <button class="nav-btn-bottom" onclick="prev()" ${current===0?'disabled':''}>← Anterior</button>
+        <span class="nav-counter">${current+1} / ${grupos.length}</span>
+        <button class="nav-btn-bottom" onclick="next()" ${current===grupos.length-1?'disabled':''}>Siguiente →</button>
+      </div>
+    </div>`;
+}
+
+function render(){ renderSidebar(); renderCards(); window.scrollTo(0,0); }
+function prev(){ if(current>0){ current--; render(); } }
+function next(){ if(current<grupos.length-1){ current++; render(); } }
+function showResumen(){ showingResumen=true; render(); }
+function hideResumen(){ showingResumen=false; render(); }
+function goTo(i){ showingResumen=false; current=i; render(); }
+function imprimir(){ window.print(); }
+
+render();
+</script>
+</body>
+</html>
